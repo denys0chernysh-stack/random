@@ -1,0 +1,45 @@
+name: Build RainAI.exe
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies (lightweight - no PyTorch/models in the exe)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Syntax check
+        run: python -m compileall -q main.py config engine ui workers
+
+      - name: Ensure assets
+        run: python generate_background.py
+
+      - name: Build with PyInstaller
+        run: pyinstaller RainAI.spec --noconfirm
+
+      - name: Smoke test (exe exists)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path dist/RainAI.exe)) { throw "RainAI.exe was not produced" }
+          Get-Item dist/RainAI.exe | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RainAI-windows
+          path: dist/RainAI.exe
+          if-no-files-found: error

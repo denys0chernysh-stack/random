@@ -1,0 +1,2 @@
+# The Ollama Python package is NOT required: Rain AI talks to Ollama's REST API directly.
+# Install the Ollama app from https://ollama.com/download for local chat models.
