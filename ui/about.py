@@ -1,3 +1,4 @@
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel
 
 from .widgets import Card, Page, label
@@ -21,7 +22,7 @@ class AboutPage(Page):
             "setting), not a true temporal continuation. Smooth 60 FPS applies to the UI animation, not to video generation.<br><br>"
             "Data: settings in %APPDATA%\\RainAI · models and logs in %LOCALAPPDATA%\\RainAI.")
         txt.setWordWrap(True)
-        txt.setTextFormat(1)
+        txt.setTextFormat(Qt.TextFormat.RichText)
         c.lay.addWidget(txt)
         self.body.addWidget(c)
         self.body.addStretch(1)
